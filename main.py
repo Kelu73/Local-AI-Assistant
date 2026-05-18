@@ -318,12 +318,25 @@ def list_models():
     })
 
 
-@app.route("/v1/chat/completions", methods=["POST"])
+@app.route("/v1/chat/completions", methods=["POST", "GET"])
 def chat_completions():
     """
     OpenAI-compatible chat completions endpoint.
     Supports both normal JSON responses and streaming responses.
     """
+    # If a browser or user visits this URL with GET, return a helpful message
+    if request.method == "GET":
+        return jsonify({
+            "message": "This endpoint accepts POST with an OpenAI-compatible `messages` payload.",
+            "usage": {
+                "endpoint": "/v1/chat/completions",
+                "method": "POST",
+                "example": {
+                    "messages": [{"role": "user", "content": "What should I eat in Taipei?"}],
+                    "stream": False
+                }
+            }
+        }), 200
 
     data = request.get_json(force=True)
 
